@@ -1,0 +1,21 @@
+{
+  "name": "twins-kb-sync-plugin",
+  "version": "0.6.0",
+  "description": "Obsidian plugin: bidirectional sync between a Digital Twins KB and the vault (pull/push/doctor). Wraps the same sync engine as the kb CLI.",
+  "main": "main.js",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "bundle": "node esbuild.config.mjs production",
+    "test": "node test/smoke-plugin.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.15.17",
+    "esbuild": "0.25.5",
+    "obsidian": "1.11.4",
+    "typescript": "^5.8.3"
+  }
+}
