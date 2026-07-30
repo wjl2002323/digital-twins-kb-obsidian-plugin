@@ -1,0 +1,10 @@
+{
+	"id": "twins-kb-sync",
+	"name": "Twins KB Sync",
+	"version": "0.7.1",
+	"minAppVersion": "1.11.4",
+	"description": "Sync your Digital Twins KB with your vault: pull cloud changes down, push local edits up, and read your twin's knowledge base as plain notes with working wikilinks, graph, and backlinks.",
+	"author": "Laniakea_AI",
+	"authorUrl": "https://coplatform.co",
+	"isDesktopOnly": false
+}

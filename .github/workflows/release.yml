@@ -1,0 +1,51 @@
+# Release workflow for the PUBLIC MIRROR repo (digital-twins-kb-obsidian-
+# plugin). In the monorepo this file sits under obsidian-plugin/.github/
+# and is INERT (GitHub only runs workflows from the repo root); the staged
+# export places it at the mirror's root .github/workflows/, where it runs.
+#
+# Trigger: the bare version tag (e.g. 0.6.0) that plugin-mirror.yml pushes
+# alongside each snapshot — Obsidian installs from the release whose tag
+# EXACTLY matches manifest.json's version, so the tag carries no v prefix.
+name: release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build (tsc strict + esbuild production)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Sanity gate — tag matches manifest.json version
+        run: |
+          test -f main.js || { echo "::error::npm run build did not produce main.js"; exit 1; }
+          MANIFEST_VERSION=$(node -p "require('./manifest.json').version")
+          if [ "$GITHUB_REF_NAME" != "$MANIFEST_VERSION" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match manifest.json version $MANIFEST_VERSION"
+            exit 1
+          fi
+
+      - name: Create GitHub Release (assets as individual files)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ASSETS="main.js manifest.json"
+          if [ -f styles.css ]; then ASSETS="$ASSETS styles.css"; fi
+          gh release create "${GITHUB_REF_NAME}" $ASSETS \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "Twins KB Sync ${GITHUB_REF_NAME} — install via the community plugin directory or BRAT; setup in README.md."
